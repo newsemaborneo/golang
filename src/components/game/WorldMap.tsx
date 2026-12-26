@@ -1,11 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTilt } from '../../hooks/useTilt';
 import { Lock, CheckCircle2, Star, Swords, Play, Sparkles, ArrowRight, Compass, Flag } from 'lucide-react';
 import { WORLDS } from '../../data/worlds';
 import { ALL_STAGES } from '../../data/allStages';
 import { useGameStore } from '../../store/useGameStore';
 import { Stage } from '../../types/game';
 import { playSfx } from '../../services/sound';
+import { Gopher3D } from '../three/Gopher3D';
 
 interface WorldMapProps {
   onSelectStage: (stage: Stage) => void;
@@ -36,7 +38,7 @@ const BiomeScene: React.FC<{ worldId: number }> = ({ worldId }) => {
           <path d="M0 120 Q150 65 300 112 T600 105 T900 118 L900 160 L0 160Z" fill="#1c5b4f" opacity="0.7" />
           <path d="M0 138 Q180 95 360 132 T720 126 T900 138 L900 160 L0 160Z" fill="#123b37" />
           {[80, 190, 320, 520, 670, 820].map((x, i) => (
-            <g key={x} transform={`translate(${x}, ${118 + (i % 2) * 10})`}">
+            <g key={x} transform={`translate(${x}, ${118 + (i % 2) * 10})`}>
               <rect x="-3" y="0" width="6" height="18" fill="#3b2a1d" />
               <polygon points="0,-26 -16,4 16,4" fill="#2d8a6e" />
               <polygon points="0,-38 -12,-12 12,-12" fill="#3fb98f" />
@@ -100,6 +102,8 @@ const StageNode: React.FC<StageNodeProps> = ({
   biome,
   onSelect,
 }) => {
+  const { rotateX, rotateY, onMouseMove, onMouseLeave } = useTilt(9);
+
   const borderColor = !unlocked
     ? '#33415f'
     : stage.isBoss
@@ -112,8 +116,10 @@ const StageNode: React.FC<StageNodeProps> = ({
 
   return (
     <motion.button
-      whileHover={unlocked ? { y: -4, scale: 1.03 } : {}}
+      whileHover={unlocked ? { y: -5, scale: 1.04 } : {}}
       whileTap={unlocked ? { scale: 0.97 } : {}}
+      onMouseMove={unlocked ? onMouseMove : undefined}
+      onMouseLeave={onMouseLeave}
       onClick={() => {
         if (!unlocked) return;
         playSfx(isNext ? 'unlock' : 'click');
@@ -122,16 +128,20 @@ const StageNode: React.FC<StageNodeProps> = ({
       disabled={!unlocked}
       style={{
         borderColor,
+        rotateX: unlocked ? rotateX : 0,
+        rotateY: unlocked ? rotateY : 0,
+        transformPerspective: 900,
         boxShadow: unlocked
-          ? `0 5px 0 rgba(7,11,22,0.85), 0 0 ${isNext || stage.isBoss ? 26 : 14}px ${isNext || stage.isBoss ? 'rgba(245,201,107,0.35)' : biome.glow}`
+          ? `0 8px 0 rgba(7,11,22,0.85), 0 14px ${isNext || stage.isBoss ? 26 : 14}px ${isNext || stage.isBoss ? 'rgba(245,201,107,0.35)' : biome.glow}`
           : '0 4px 0 rgba(7,11,22,0.6)',
       }}
-      className={`relative w-[188px] sm:w-[200px] rounded-2xl border-2 text-left p-3.5 transition-colors ${
+      className={`group relative overflow-visible w-[188px] sm:w-[200px] rounded-2xl border-2 text-left p-3.5 transition-colors ${
         unlocked
           ? 'bg-gradient-to-b from-[#202c4d] to-[#131b32]'
           : 'bg-[#10162a]/80 opacity-60 cursor-not-allowed'
       } ${stage.isBoss ? 'ring-2 ring-[#f5c96b]/30' : ''}`}
     >
+      <span className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-white/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       {isNext && unlocked && (
         <span className="absolute -top-8 left-1/2 -translate-x-1/2 animate-rpg-float text-xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]" title="Misi Selanjutnya">
           🐹
@@ -242,13 +252,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({ onSelectStage }) => {
           </div>
 
           <div className="flex flex-col items-center gap-4 w-full lg:w-auto shrink-0">
-            <motion.img
-              src="/gopher-icon.svg"
-              alt="Maskot Gopher"
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
-            />
+            <Gopher3D size={156} mood="idle" onInteract={() => playSfx('star')} />
             <button
               onClick={() => {
                 playSfx('unlock');

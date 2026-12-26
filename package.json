@@ -11,11 +11,14 @@
   "dependencies": {
     "@codemirror/lang-go": "^6.0.1",
     "@codemirror/theme-one-dark": "^6.1.2",
+    "@react-three/fiber": "^9.8.2",
+    "@types/three": "^0.188.0",
     "@uiw/react-codemirror": "^4.23.6",
     "framer-motion": "^11.15.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "three": "^0.188.0",
     "zustand": "^5.0.2"
   },
   "devDependencies": {
